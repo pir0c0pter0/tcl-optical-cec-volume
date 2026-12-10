@@ -2,7 +2,7 @@
 
 Mantém o **controle de volume por HDMI-CEC** funcionando em TVs TCL com Google TV quando o **som sai pela saída óptica** (S/PDIF).
 
-*English: keeps HDMI-CEC volume control (System Audio Mode) alive on TCL Google TVs while audio goes out through the optical port. Useful for receivers / home theaters that speak CEC but have no ARC. No root needed, only ADB.*
+*English: keeps HDMI-CEC volume control (System Audio Mode) alive on TCL Google TVs while audio goes out through the optical port. Useful for receivers / home theaters that speak CEC but have no ARC. Also includes an optional "painting" picture profile applied only while the screensaver is on. No root needed, only ADB.*
 
 ## O problema
 
@@ -15,8 +15,9 @@ Nas TVs TCL isso não funciona de fábrica: ao escolher **Saída de áudio → �
 | Peça | O que é |
 |---|---|
 | `cec_keep.sh` | Um vigia que roda na TV. A cada 10 s, se a saída é óptica e o controle de áudio por CEC está desligado, religa. |
-| `install.sh` | Instala e inicia o vigia pelo adb, a partir de um computador ou celular na mesma rede. |
-| `app/` | App mínimo para a TV ("Volume HDMI Fix"). Inicia o vigia sozinho quando a TV liga ou volta do standby, e serve de atalho manual. |
+| `art_mode.sh` | Um segundo vigia, independente do primeiro: aplica um perfil de imagem "pintura" só enquanto a proteção de tela está ativa. Veja [Modo pintura](#modo-pintura-na-proteção-de-tela). |
+| `install.sh` | Instala e inicia os vigias pelo adb, a partir de um computador ou celular na mesma rede. |
+| `app/` | App mínimo para a TV ("Volume HDMI Fix"). Inicia os vigias sozinho quando a TV liga ou volta do standby, e serve de atalho manual. |
 
 Resultado: som só pelo óptico, volume e mudo do controle da TV indo para o receiver por HDMI.
 
@@ -28,7 +29,7 @@ Resultado: som só pelo óptico, volume e mudo do controle da TV indo para o rec
 - Na TV: HDMI-CEC ligado e saída de áudio em **Óptica**.
 - Para instalar: `adb`. Para compilar o app: JDK 17+, `python3` e `curl`.
 
-## Uso rápido (só o vigia)
+## Uso rápido (só os vigias)
 
 ```sh
 ./install.sh <ip-da-tv>
@@ -36,7 +37,7 @@ Resultado: som só pelo óptico, volume e mudo do controle da TV indo para o rec
 
 Na primeira conexão a TV pergunta "Permitir a depuração USB?"; marque "Sempre permitir" e aceite.
 
-Isso já resolve, mas o vigia **morre** quando a TV fica muito tempo em standby ou reinicia. Para não precisar rodar de novo, instale o app.
+Isso já resolve, mas os vigias **morrem** quando a TV fica muito tempo em standby ou reinicia. Para não precisar rodar de novo, instale o app.
 
 ## App para a TV (automático)
 
@@ -75,6 +76,28 @@ O que foi apurado lendo o estado da TV (`dumpsys hdmi_control`, `logcat`) e o co
    Com isso a TV passa a enviar as teclas de volume como `<User Control Pressed>` para o receiver, e o áudio continua roteado para o S/PDIF.
 5. **No standby longo a TV não reinicia**, ela suspende e mata processos em segundo plano, inclusive o vigia. `BOOT_COMPLETED` não é emitido nesse caso; a TCL emite `tcl.sys.intent.action.STR_RESUME_COMPLETED` ao terminar de acordar. O app escuta os dois e reinicia o vigia (e confere de novo 20 s depois).
 
+## Modo pintura na proteção de tela
+
+A proteção de tela do Google TV (modo ambiente) usa o mesmo ajuste de imagem dos apps, então quadros e fotos aparecem com cara de TV: brilhantes, contrastados e nítidos demais. O `art_mode.sh` troca o ajuste só enquanto a proteção de tela está no ar, para a imagem parecer mais uma pintura ou impressão fosca na parede:
+
+| Ajuste | Valor do perfil | Por quê |
+|---|---|---|
+| Luz de fundo | 15 | A tela deixa de "emitir luz" como TV. |
+| Contraste | 85 | Pretos menos profundos, aspecto fosco. |
+| Saturação | 44 | Cores um pouco mais contidas, como pigmento. |
+| Nitidez | 0 | Sem realce artificial de bordas. |
+
+Os valores ficam no topo do script; edite a gosto e reinstale (`./install.sh` ou recompile o app).
+
+Como funciona:
+
+- A cada 2 s o script olha `dumpsys power`. Ao ver `mWakefulness=Dreaming`, guarda os valores atuais em `/data/local/tmp/art_saved` e aplica o perfil. Ao sair da proteção de tela, reaplica os valores guardados.
+- Os ajustes passam pelo serviço de imagem da TCL (`service call tcl_tv_display ...`) no modo **só aplicar, sem gravar**. Suas configurações de imagem salvas nunca são alteradas.
+- Depois de sair da proteção de tela, a imagem normal pode levar até 2 s para voltar.
+- Para não usar o modo pintura, apague `art_mode.sh` da TV e não o inicie (ou deixe os valores iguais aos seus).
+
+Os números das chamadas (`100`/`101` luz de fundo, `31`/`32` contraste, `37`/`38` saturação, `35`/`36` nitidez) vêm da interface desse serviço no firmware testado e podem mudar em outros modelos ou versões.
+
 ## Limitações conhecidas
 
 - **O aviso "A saída de áudio através de fibras ópticas não suporta o ajuste do volume" continua aparecendo** a cada tecla de volume. Ele está fixo no código da interface de volume da TCL para a saída óptica, sem configuração que o desligue. Só sairia modificando o sistema (root).
@@ -91,10 +114,10 @@ O que foi apurado lendo o estado da TV (`dumpsys hdmi_control`, `logcat`) e o co
 
 ```sh
 adb -s <ip-da-tv>:5555 uninstall tv.cecfix
-adb -s <ip-da-tv>:5555 shell 'rm /data/local/tmp/cec_keep.sh'
+adb -s <ip-da-tv>:5555 shell 'rm /data/local/tmp/cec_keep.sh /data/local/tmp/art_mode.sh'
 ```
 
-O vigia em execução para sozinho no próximo standby longo ou reinício da TV.
+Os vigias em execução param sozinhos no próximo standby longo ou reinício da TV.
 
 ## Aviso
 

@@ -11,6 +11,15 @@ cd "$(dirname "$0")"
 rm -rf out && mkdir -p out/classes out/dex
 
 python3 - <<'PY'
+# embute os scripts dos vigias no app
+def jlit(s):
+    return ' +\n        '.join('"%s\\n"' % l.replace('\\', '\\\\').replace('"', '\\"') for l in s.splitlines())
+cec, art = open('../cec_keep.sh').read(), open('../art_mode.sh').read()
+assert len(cec) + len(art) < 3000, 'scripts grandes demais para um unico comando adb'
+open('src/tv/cecfix/Scripts.java', 'w').write(
+    'package tv.cecfix;\n\n/** Scripts dos vigias (gerado pelo build). */\nfinal class Scripts {\n'
+    '    static final String CEC_KEEP =\n        %s;\n    static final String ART_MODE =\n        %s;\n\n    private Scripts() { }\n}\n'
+    % (jlit(cec), jlit(art)))
 priv = open('appkey').read()
 pub = open('appkey.pub').read().split()[0] + ' cecfix@tv'
 def lit(s):

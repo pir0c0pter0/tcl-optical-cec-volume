@@ -3,6 +3,7 @@ app/appkey
 app/appkey.pub
 app/ks.p12
 app/src/tv/cecfix/Keys.java
+app/src/tv/cecfix/Scripts.java
 app/lib/
 app/out/
 *.apk
