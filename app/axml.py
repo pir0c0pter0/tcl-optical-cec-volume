@@ -19,7 +19,7 @@ def R(v): return ("r", v)
 def el(tag, attrs=(), kids=()): return (tag, list(attrs), list(kids))
 def a(name, val): return (ANDROID, name, val)
 
-TREE = el("manifest", [a("versionCode", I(5)), a("versionName", S("1.4")), (None, "package", S("tv.cecfix"))], [
+TREE = el("manifest", [a("versionCode", I(6)), a("versionName", S("1.5")), (None, "package", S("tv.cecfix"))], [
     el("uses-sdk", [a("minSdkVersion", I(21)), a("targetSdkVersion", I(33))]),
     el("uses-permission", [a("name", S("android.permission.INTERNET"))]),
     el("uses-permission", [a("name", S("android.permission.RECEIVE_BOOT_COMPLETED"))]),

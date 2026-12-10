@@ -82,7 +82,7 @@ A proteção de tela do Google TV (modo ambiente) usa o mesmo ajuste de imagem d
 
 | Ajuste | Valor do perfil | Por quê |
 |---|---|---|
-| Luz de fundo | 15 | A tela deixa de "emitir luz" como TV. |
+| Luz de fundo | 10 | A tela deixa de "emitir luz" como TV. |
 | Contraste | 85 | Pretos menos profundos, aspecto fosco. |
 | Saturação | 44 | Cores um pouco mais contidas, como pigmento. |
 | Nitidez | 0 | Sem realce artificial de bordas. |

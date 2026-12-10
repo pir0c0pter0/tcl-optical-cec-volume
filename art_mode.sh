@@ -1,7 +1,7 @@
 #!/system/bin/sh
 # Perfil de imagem "pintura" enquanto a protecao de tela (modo ambiente) esta ativa.
 # Os valores sao so aplicados, nunca gravados: ao sair da protecao de tela voltam os originais.
-BACKLIGHT=15    # luz de fundo (0-100): baixa, para a tela nao "brilhar" como TV
+BACKLIGHT=10    # luz de fundo (0-100): baixa, para a tela nao "brilhar" como TV
 CONTRAST=85     # contraste (0-100): um pouco menor, pretos menos profundos, aspecto fosco
 SATURATION=44   # saturacao (0-100): cores levemente mais contidas, como pigmento
 SHARPNESS=0     # nitidez (0-100): sem realce artificial de bordas
