@@ -96,6 +96,12 @@ Como funciona:
 - Depois de sair da proteção de tela, a imagem normal pode levar até 2 s para voltar.
 - Para não usar o modo pintura, apague `art_mode.sh` da TV e não o inicie (ou deixe os valores iguais aos seus).
 
+Para a proteção de tela entrar mais cedo (o padrão é 10 minutos parada), ajuste o tempo de inatividade, em milissegundos. Exemplo para 2 minutos:
+
+```sh
+adb -s <ip-da-tv>:5555 shell settings put system screen_off_timeout 120000
+```
+
 Os números das chamadas (`100`/`101` luz de fundo, `31`/`32` contraste, `37`/`38` saturação, `35`/`36` nitidez) vêm da interface desse serviço no firmware testado e podem mudar em outros modelos ou versões.
 
 ## Limitações conhecidas
